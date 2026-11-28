@@ -1,7 +1,19 @@
 # Marvel App · Comics Vault
 
 Aplicación web para explorar el universo Marvel: cómics, personajes, favoritos y carrito de compras.
-Hecha con **React 18 + Vite** y la API pública de Marvel.
+Hecha con **React 19 + TypeScript + Vite 8** y la API pública de Marvel.
+
+## 🧰 Stack moderno
+
+| Herramienta | Uso |
+| --- | --- |
+| **React 19** | `use()` + `<Suspense>` para cargar datos, `useActionState` / `useFormStatus` en formularios, `useTransition` con acciones asíncronas, `<Activity>`, `useEffectEvent`, `<title>` declarativo, contexto como proveedor y refs con limpieza |
+| **React Compiler** | Memoriza componentes automáticamente: sin `useMemo` / `useCallback` manuales |
+| **TypeScript 6** (estricto) | Tipos para la API, el carrito y todos los componentes |
+| **Vite 8** | Servidor de desarrollo y build (Rolldown) |
+| **Vitest** | Tests unitarios |
+| **ESLint 10** (flat config) | `typescript-eslint` + reglas de hooks y del compilador |
+| **HTML/CSS nativo** | `<dialog>`, Popover API, `@starting-style`, `:has()`, `color-mix()` |
 
 ## ✨ Funcionalidades
 
@@ -15,15 +27,17 @@ Hecha con **React 18 + Vite** y la API pública de Marvel.
 - Notificaciones (toasts), newsletter, botón "volver arriba" con progreso de lectura y footer renovado.
 - **Portadas generativas**: si la API no tiene imagen (o no responde), cada cómic recibe una portada única estilo cómic.
 - **Modo offline**: si la API de Marvel falla, la app usa un catálogo local para no quedarse vacía.
-- Diseño responsive, accesible (teclado, `Escape`, `aria-*`) y respeta `prefers-reduced-motion`.
+- Diseño responsive, accesible (diálogos nativos, teclado, `aria-*`) y respeta `prefers-reduced-motion`.
 
 ## 🚀 Uso
 
 ```bash
 npm install
 npm start        # http://localhost:8080
-npm run build    # genera dist/
+npm run build    # comprueba tipos y genera dist/
 npm test         # tests con Vitest
+npm run lint     # ESLint
+npm run typecheck
 ```
 
 ## 🔑 API de Marvel (opcional)
@@ -40,12 +54,13 @@ VITE_MARVEL_HASH=md5(ts + clave_privada + clave_publica)
 
 ```
 src/
-├── api/          cliente de la API + normalización de datos
+├── api/          cliente tipado de la API, normalización y caché para Suspense
 ├── components/   Navbar, Hero, Spotlight, Catalog, ComicCard, DetailModal, Drawer…
-├── context/      estado global de favoritos y carrito
+├── store/        estado global de favoritos y carrito (reducer + contexto)
 ├── data/         catálogo local de respaldo
-├── hooks/        useCatalog, useDebounce, useInView, useLockBody
+├── hooks/        useDialog, useInView, useWindow (useSyncExternalStore), useDebounce
 ├── styles/       sistema visual (main.css)
+├── types.ts      tipos del dominio
 └── utils/        formato de precios, números y hash
 ```
 
