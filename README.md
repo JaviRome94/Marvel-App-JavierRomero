@@ -1,23 +1,67 @@
-<<<<<<< HEAD
+# Marvel App · Comics Vault
 
-> ✨ Bootstrapped with Create Snowpack App (CSA).
+Aplicación web para explorar el universo Marvel: cómics, personajes, favoritos y carrito de compras.
+Hecha con **React 19 + TypeScript + Vite 8** y la API pública de Marvel.
 
-### npm start
+## 🧰 Stack moderno
 
-Runs the app in the development mode.
-Open http://localhost:8080 to view it in the browser.
+| Herramienta | Uso |
+| --- | --- |
+| **React 19** | `use()` + `<Suspense>` para cargar datos, `useActionState` / `useFormStatus` en formularios, `useTransition` con acciones asíncronas, `<Activity>`, `useEffectEvent`, `<title>` declarativo, contexto como proveedor y refs con limpieza |
+| **React Compiler** | Memoriza componentes automáticamente: sin `useMemo` / `useCallback` manuales |
+| **TypeScript 6** (estricto) | Tipos para la API, el carrito y todos los componentes |
+| **Vite 8** | Servidor de desarrollo y build (Rolldown) |
+| **Vitest** | Tests unitarios |
+| **ESLint 10** (flat config) | `typescript-eslint` + reglas de hooks y del compilador |
+| **HTML/CSS nativo** | `<dialog>`, Popover API, `@starting-style`, `:has()`, `color-mix()` |
 
-### npm run build
+## ✨ Funcionalidades
 
-Builds a static copy of your site to the `build/` folder.
-Your app is ready to be deployed!
+- **Hero cinematográfico** con video de fondo, título animado letra a letra, brillo que sigue al cursor y contadores animados.
+- **Carrusel de destacados** 3D con autoplay, barra de progreso y fondo ambiental que toma el color de la portada.
+- **Catálogo** de cómics y personajes con pestañas, ordenamiento, búsqueda en vivo (atajo `/`), skeletons de carga y "Cargar más".
+- **Tarjetas 3D** con inclinación y brillo holográfico al pasar el cursor.
+- **Ficha de detalle** (modal) con creadores, personajes, páginas y precio.
+- **Favoritos y carrito** persistentes (localStorage), con cantidades, total y barra de envío gratis.
+- **"Elige tu bando"**: tarjetas de equipos (Vengadores, X-Men…) que filtran el catálogo, y carrusel de personajes.
+- Notificaciones (toasts), newsletter, botón "volver arriba" con progreso de lectura y footer renovado.
+- **Portadas generativas**: si la API no tiene imagen (o no responde), cada cómic recibe una portada única estilo cómic.
+- **Modo offline**: si la API de Marvel falla, la app usa un catálogo local para no quedarse vacía.
+- Diseño responsive, accesible (diálogos nativos, teclado, `aria-*`) y respeta `prefers-reduced-motion`.
 
-**For the best production performance:** Add a build bundler plugin like "@snowpack/plugin-webpack" to your `snowpack.config.mjs` config file.
+## 🚀 Uso
 
-### npm test
+```bash
+npm install
+npm start        # http://localhost:8080
+npm run build    # comprueba tipos y genera dist/
+npm test         # tests con Vitest
+npm run lint     # ESLint
+npm run typecheck
+```
 
-Launches the application test runner.
-Run with the `--watch` flag (`npm test -- --watch`) to run in interactive watch mode.
-=======
-# Marvel-App-JavierRomero
->>>>>>> edcb3a71873f337f5d53eea91f955778585d7d90
+## 🔑 API de Marvel (opcional)
+
+Copia `.env.example` a `.env` y completa tus credenciales de <https://developer.marvel.com>:
+
+```
+VITE_MARVEL_PUBLIC_KEY=tu_clave_publica
+VITE_MARVEL_TS=1
+VITE_MARVEL_HASH=md5(ts + clave_privada + clave_publica)
+```
+
+## 🗂️ Estructura
+
+```
+src/
+├── api/          cliente tipado de la API, normalización y caché para Suspense
+├── components/   Navbar, Hero, Spotlight, Catalog, ComicCard, DetailModal, Drawer…
+├── store/        estado global de favoritos y carrito (reducer + contexto)
+├── data/         catálogo local de respaldo
+├── hooks/        useDialog, useInView, useWindow (useSyncExternalStore), useDebounce
+├── styles/       sistema visual (main.css)
+├── types.ts      tipos del dominio
+└── utils/        formato de precios, números y hash
+```
+
+Proyecto educativo sin fines comerciales. Datos proporcionados por Marvel. © Marvel
