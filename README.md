@@ -1,69 +1,93 @@
+<div align="center">
+
 # Marvel App · Comics Vault
 
-Aplicación web para explorar el universo Marvel: cómics, personajes, favoritos y carrito de compras.
-🔗 **Demo en vivo:** https://marvelapp-javier-romero.netlify.app (se publica automáticamente con cada cambio en `master`)
+Explora cómics y más de 300 personajes del universo Marvel, guarda tus favoritos y arma tu colección.
 
-Hecha con **React 19 + TypeScript + Vite 8** y la API pública de Marvel.
+[![Netlify Status](https://api.netlify.com/api/v1/badges/707c387d-b6f5-4fc8-810a-44eb8c7614ef/deploy-status)](https://app.netlify.com/projects/marvelapp-javier-romero/deploys)
+![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+![Vite 8](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green)
 
-## 🧰 Stack moderno
+**[🔗 Ver demo en vivo](https://marvelapp-javier-romero.netlify.app)**
 
-| Herramienta | Uso |
-| --- | --- |
-| **React 19** | `use()` + `<Suspense>` para cargar datos, `useActionState` / `useFormStatus` en formularios, `useTransition` con acciones asíncronas, `<Activity>`, `useEffectEvent`, `<title>` declarativo, contexto como proveedor y refs con limpieza |
-| **React Compiler** | Memoriza componentes automáticamente: sin `useMemo` / `useCallback` manuales |
-| **TypeScript 6** (estricto) | Tipos para la API, el carrito y todos los componentes |
-| **Vite 8** | Servidor de desarrollo y build (Rolldown) |
-| **Vitest** | Tests unitarios |
-| **ESLint 10** (flat config) | `typescript-eslint` + reglas de hooks y del compilador |
-| **HTML/CSS nativo** | `<dialog>`, Popover API, `@starting-style`, `:has()`, `color-mix()` |
+![Portada de Marvel App](docs/screenshots/hero.jpg)
+
+</div>
 
 ## ✨ Funcionalidades
 
-- **Hero cinematográfico** con video de fondo, título animado letra a letra, brillo que sigue al cursor y contadores animados.
-- **Carrusel de destacados** 3D con autoplay, barra de progreso y fondo ambiental que toma el color de la portada.
-- **Catálogo** de cómics y personajes con pestañas, ordenamiento, búsqueda en vivo (atajo `/`), skeletons de carga y "Cargar más".
-- **Tarjetas 3D** con inclinación y brillo holográfico al pasar el cursor.
-- **Ficha de detalle** (modal) con creadores, personajes, páginas y precio.
-- **Favoritos y carrito** persistentes (localStorage), con cantidades, total y barra de envío gratis.
-- **"Elige tu bando"**: tarjetas de equipos (Vengadores, X-Men…) que filtran el catálogo, y carrusel de personajes.
-- Notificaciones (toasts), newsletter, botón "volver arriba" con progreso de lectura y footer renovado.
-- **Portadas generativas**: si la API no tiene imagen (o no responde), cada cómic recibe una portada única estilo cómic.
-- **Modo offline**: si la API de Marvel falla, la app usa un catálogo local para no quedarse vacía.
-- Diseño responsive, accesible (diálogos nativos, teclado, `aria-*`) y respeta `prefers-reduced-motion`.
+- **Más de 300 personajes con imagen**, filtro por bando (héroes, villanos, neutrales) y orden por popularidad o poder.
+- **Ficha de detalle** con estadísticas de poder, biografía y, en los cómics, creadores y precio.
+- **Catálogo de cómics** con búsqueda en vivo (atajo `/`), ordenamiento y carga por páginas.
+- **Carrito y favoritos** que se guardan en el navegador, con total y barra de envío gratis.
+- **Carrusel 3D** de destacados, tarjetas con efecto holográfico y portada con video.
+- **Funciona sin conexión a las APIs**: si una falla, la app usa datos locales y portadas generadas.
+- Responsive y accesible (diálogos nativos, teclado, `prefers-reduced-motion`).
 
-## 🚀 Uso
+## 📸 Capturas
+
+| Personajes | Ficha de personaje |
+| :---: | :---: |
+| ![Catálogo de personajes](docs/screenshots/personajes.jpg) | ![Ficha de Spider-Man](docs/screenshots/ficha.jpg) |
+| **Cómics destacados** | **Carrito** |
+| ![Carrusel de destacados](docs/screenshots/destacados.jpg) | ![Carrito de compras](docs/screenshots/carrito.jpg) |
+
+<p align="center"><img src="docs/screenshots/movil.jpg" alt="Vista en móvil" width="760"></p>
+
+## 🧰 Tecnologías
+
+| | |
+| --- | --- |
+| **React 19** + **React Compiler** | `use()` con Suspense, `useActionState`, `<Activity>`, memorización automática |
+| **TypeScript** (estricto) | Tipos para las APIs, el carrito y los componentes |
+| **Vite 8** · **Vitest** · **ESLint** | Desarrollo, build, tests y calidad de código |
+| **CSS moderno** | `<dialog>`, Popover API, `@starting-style`, `:has()`; sin librerías de UI |
+
+## 🚀 Empezar
+
+Requisito: **Node.js 22.12 o superior**.
 
 ```bash
+git clone https://github.com/JaviRome94/Marvel-App-JavierRomero.git
+cd Marvel-App-JavierRomero
 npm install
-npm start        # http://localhost:8080
-npm run build    # comprueba tipos y genera dist/
-npm test         # tests con Vitest
-npm run lint     # ESLint
-npm run typecheck
+npm start          # http://localhost:8080
 ```
 
-## 🔑 API de Marvel (opcional)
+| Comando | Qué hace |
+| --- | --- |
+| `npm start` | Servidor de desarrollo |
+| `npm run build` | Revisa los tipos y genera la versión final en `dist/` |
+| `npm test` | Ejecuta los tests |
+| `npm run lint` | Revisa el código con ESLint |
 
-Copia `.env.example` a `.env` y completa tus credenciales de <https://developer.marvel.com>:
+## 🔌 Fuentes de datos
 
-```
-VITE_MARVEL_PUBLIC_KEY=tu_clave_publica
-VITE_MARVEL_TS=1
-VITE_MARVEL_HASH=md5(ts + clave_privada + clave_publica)
-```
+| Datos | Fuente | Clave |
+| --- | --- | --- |
+| Personajes | [SuperHero API](https://github.com/akabab/superhero-api) (jsDelivr, versión fija `0.3.0`) | No necesita |
+| Cómics | [API de Marvel](https://developer.marvel.com) | Opcional, en `.env` (ver `.env.example`) |
+
+Si una fuente no responde, la app muestra datos guardados localmente y lo indica con un aviso de **offline**.
 
 ## 🗂️ Estructura
 
 ```
 src/
-├── api/          cliente tipado de la API, normalización y caché para Suspense
-├── components/   Navbar, Hero, Spotlight, Catalog, ComicCard, DetailModal, Drawer…
-├── store/        estado global de favoritos y carrito (reducer + contexto)
-├── data/         catálogo local de respaldo
-├── hooks/        useDialog, useInView, useWindow (useSyncExternalStore), useDebounce
-├── styles/       sistema visual (main.css)
-├── types.ts      tipos del dominio
-└── utils/        formato de precios, números y hash
+├── api/          clientes de las APIs y caché para Suspense
+├── components/   Navbar, Hero, Catalog, ComicCard, DetailModal, Drawer…
+├── store/        estado del carrito y favoritos
+├── hooks/        hooks reutilizables
+├── data/         datos locales de respaldo
+└── styles/       estilos de la app
 ```
 
-Proyecto educativo sin fines comerciales. Datos proporcionados por Marvel. © Marvel
+## ☁️ Despliegue
+
+Publicado en **Netlify**: cada cambio en `master` se despliega solo, y cada pull request genera un enlace de vista previa.
+
+## 📄 Licencia
+
+[MIT](LICENSE) © Javier Romero. Proyecto educativo sin fines comerciales. Marvel y sus personajes son propiedad de Marvel.

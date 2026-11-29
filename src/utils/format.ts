@@ -36,4 +36,49 @@ export function hashString(str: string) {
   return h >>> 0;
 }
 
+export const ALIGNMENT_LABEL = { good: 'Héroe', bad: 'Villano', neutral: 'Neutral' } as const;
+
+const RACES: Record<string, string> = {
+  human: 'Humano',
+  mutant: 'Mutante',
+  asgardian: 'Asgardiano',
+  alien: 'Alienígena',
+  god: 'Dios',
+  eternal: 'Eterno',
+  cyborg: 'Cíborg',
+  android: 'Androide',
+  symbiote: 'Simbionte',
+  inhuman: 'Inhumano',
+  radiation: 'Radiación',
+  cosmic: 'Cósmico',
+  entity: 'Entidad',
+  demon: 'Demonio',
+  'frost giant': 'Gigante de hielo',
+  'cosmic entity': 'Entidad cósmica',
+  'human-kree': 'Humano-Kree',
+  'human-spartoi': 'Humano-Spartoi',
+  altered: 'Alterado',
+  vampire: 'Vampiro',
+  'demi-god': 'Semidiós',
+  atlantean: 'Atlante',
+  clone: 'Clon',
+  luphomoid: 'Luphomoide',
+  'flora colossus': 'Flora colossus',
+};
+
+/** Traduce la raza del dataset ("Human / Radiation" → "Humano / Radiación"). */
+export const race = (value: string) =>
+  value
+    .split('/')
+    .map((part) => {
+      const key = part.trim().toLowerCase();
+      return RACES[key] ?? part.trim();
+    })
+    .join(' / ');
+
+export const averagePower = (stats: Record<string, number>) => {
+  const values = Object.values(stats);
+  return values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : 0;
+};
+
 export const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));

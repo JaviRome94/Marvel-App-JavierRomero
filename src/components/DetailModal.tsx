@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useDialog } from '@/hooks/useDialog';
 import { useStore } from '@/store/context';
-import type { CatalogItem } from '@/types';
-import { compact, initials, money, role } from '@/utils/format';
+import type { CatalogItem, Character } from '@/types';
+import { ALIGNMENT_LABEL, initials, money, race, role } from '@/utils/format';
 import { Cover } from './Cover';
 import { BookIcon, CartIcon, CloseIcon, ExternalIcon, HeartIcon } from './Icons';
 
@@ -31,7 +31,7 @@ export function DetailModal({ item, onClose }: DetailModalProps) {
             <div className='modal__art-bg'>
               <Cover item={shown} />
             </div>
-            <Cover item={shown} className='modal__cover' />
+            <Cover item={shown} className='modal__cover' large />
           </div>
 
           <div className='modal__info'>
@@ -48,17 +48,21 @@ export function DetailModal({ item, onClose }: DetailModalProps) {
                 </>
               ) : (
                 <>
-                  <Fact value={compact(shown.comics)} label='Cómics' />
-                  <Fact value={compact(shown.series)} label='Series' />
-                  <Fact value={compact(shown.events)} label='Eventos' />
+                  <Fact value={shown.power} label='Poder total' />
+                  <Fact value={ALIGNMENT_LABEL[shown.alignment]} label='Bando' />
+                  {shown.race && <Fact value={race(shown.race)} label='Raza' />}
                 </>
               )}
             </ul>
 
-            <p className='modal__desc'>
-              {shown.description ||
-                'Marvel no ha publicado todavía una sinopsis para esta ficha, pero puedes guardarla y descubrirla por tu cuenta.'}
-            </p>
+            {shown.kind === 'comic' ? (
+              <p className='modal__desc'>
+                {shown.description ||
+                  'Marvel no ha publicado todavía una sinopsis para esta ficha, pero puedes guardarla y descubrirla por tu cuenta.'}
+              </p>
+            ) : (
+              <CharacterDetails character={shown} />
+            )}
 
             {shown.kind === 'comic' && shown.creators.length > 0 && (
               <div className='modal__block'>
@@ -128,5 +132,57 @@ function Fact({ value, label }: { value: string | number; label: string }) {
       <strong>{value}</strong>
       <span>{label}</span>
     </li>
+  );
+}
+
+const STATS: { key: keyof Character['powerstats']; label: string }[] = [
+  { key: 'intelligence', label: 'Inteligencia' },
+  { key: 'strength', label: 'Fuerza' },
+  { key: 'speed', label: 'Velocidad' },
+  { key: 'durability', label: 'Resistencia' },
+  { key: 'power', label: 'Poder' },
+  { key: 'combat', label: 'Combate' },
+];
+
+function CharacterDetails({ character }: { character: Character }) {
+  const bio = [
+    { label: 'Nombre real', value: character.fullName },
+    { label: 'Primera aparición', value: character.firstAppearance },
+    { label: 'Afiliación', value: character.affiliation },
+    { label: 'Ocupación', value: character.occupation },
+    { label: 'Altura', value: character.height },
+  ].filter((row) => row.value);
+
+  return (
+    <>
+      <div className='modal__block'>
+        <h4>Estadísticas</h4>
+        <ul className='stats'>
+          {STATS.map(({ key, label }) => (
+            <li key={key}>
+              <span>{label}</span>
+              <span className='stats__bar'>
+                <span style={{ width: `${character.powerstats[key]}%` }} />
+              </span>
+              <strong>{character.powerstats[key]}</strong>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {bio.length > 0 && (
+        <div className='modal__block'>
+          <h4>Biografía</h4>
+          <dl className='bio'>
+            {bio.map((row) => (
+              <div key={row.label}>
+                <dt>{row.label}</dt>
+                <dd>{row.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+    </>
   );
 }

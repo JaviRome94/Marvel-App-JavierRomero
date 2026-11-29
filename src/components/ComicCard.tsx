@@ -1,9 +1,9 @@
 import { useRef, type CSSProperties, type MouseEvent } from 'react';
 import { useStore } from '@/store/context';
 import type { CatalogItem } from '@/types';
-import { compact, money } from '@/utils/format';
+import { ALIGNMENT_LABEL, money } from '@/utils/format';
 import { Cover } from './Cover';
-import { BookIcon, CartIcon, CheckIcon, HeartIcon } from './Icons';
+import { BoltIcon, CartIcon, CheckIcon, HeartIcon } from './Icons';
 
 type ComicCardProps = { item: CatalogItem; onOpen: (item: CatalogItem) => void; index?: number };
 
@@ -46,9 +46,7 @@ export function ComicCard({ item, onOpen, index = 0 }: ComicCardProps) {
         <span className='card__shine' />
         {item.kind === 'comic' && item.year && <span className='card__chip'>{item.year}</span>}
         {item.kind === 'character' && (
-          <span className='card__chip'>
-            <BookIcon width={12} height={12} /> {compact(item.comics)} cómics
-          </span>
+          <span className={`card__chip card__chip--${item.alignment}`}>{ALIGNMENT_LABEL[item.alignment]}</span>
         )}
         <span className='card__peek'>Ver ficha</span>
       </button>
@@ -83,9 +81,16 @@ export function ComicCard({ item, onOpen, index = 0 }: ComicCardProps) {
             </div>
           </>
         ) : (
-          <p className='card__meta'>
-            {item.series} series · {item.events} eventos
-          </p>
+          <>
+            <p className='card__meta'>{item.fullName || 'Marvel Comics'}</p>
+            <div className='power' title={`Poder total: ${item.power} de 100`}>
+              <BoltIcon width={14} height={14} />
+              <span className='power__bar'>
+                <span style={{ width: `${item.power}%` }} />
+              </span>
+              <strong>{item.power}</strong>
+            </div>
+          </>
         )}
       </div>
     </article>

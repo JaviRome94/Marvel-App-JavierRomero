@@ -27,6 +27,7 @@ function Page() {
   // React 19: pistas de recursos declarativas desde cualquier componente.
   preconnect('https://gateway.marvel.com');
   preconnect('https://i.annihil.us');
+  preconnect('https://cdn.jsdelivr.net');
 
   const closeDrawer = () => setDrawer((d) => ({ ...d, open: false }));
 

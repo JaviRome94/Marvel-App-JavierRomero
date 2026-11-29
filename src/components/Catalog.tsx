@@ -1,39 +1,45 @@
 import { Suspense, use, useState, useTransition } from 'react';
 import { getCatalogPage, PAGE_SIZE } from '@/api/marvel';
-import type { CatalogItem, CatalogKind } from '@/types';
+import type { Alignment, CatalogFilters, CatalogItem, CatalogKind, CharacterOrder } from '@/types';
 import { ComicCard, GridSkeleton, SkeletonCard } from './ComicCard';
 import { BookIcon, MaskIcon, SearchIcon } from './Icons';
 
-type SortKey = 'relevance' | 'title' | 'newest' | 'oldest' | 'cheap' | 'popular';
+type ComicSort = 'relevance' | 'title' | 'newest' | 'oldest' | 'cheap';
 
-const SORTS: Record<
-  SortKey,
-  { label: string; only?: CatalogKind; compare?: (a: CatalogItem, b: CatalogItem) => number }
-> = {
+// Los cómics se ordenan en el navegador; los personajes, al pedirlos (el dataset es completo).
+const COMIC_SORTS: Record<ComicSort, { label: string; compare?: (a: CatalogItem, b: CatalogItem) => number }> = {
   relevance: { label: 'Relevancia' },
   title: { label: 'Título A–Z', compare: (a, b) => a.title.localeCompare(b.title) },
-  newest: { label: 'Más recientes', only: 'comic', compare: (a, b) => year(b) - year(a) },
-  oldest: { label: 'Más antiguos', only: 'comic', compare: (a, b) => (year(a) || 9999) - (year(b) || 9999) },
-  cheap: { label: 'Precio: menor', only: 'comic', compare: (a, b) => price(a) - price(b) },
-  popular: { label: 'Más apariciones', only: 'character', compare: (a, b) => appearances(b) - appearances(a) },
+  newest: { label: 'Más recientes', compare: (a, b) => year(b) - year(a) },
+  oldest: { label: 'Más antiguos', compare: (a, b) => (year(a) || 9999) - (year(b) || 9999) },
+  cheap: { label: 'Precio: menor', compare: (a, b) => price(a) - price(b) },
 };
+
+const CHARACTER_SORTS: Record<CharacterOrder, string> = {
+  relevance: 'Más populares',
+  power: 'Más poderosos',
+  title: 'Nombre A–Z',
+};
+
+const ALIGNMENTS: { value: Alignment | 'all'; label: string }[] = [
+  { value: 'all', label: 'Todos' },
+  { value: 'good', label: 'Héroes' },
+  { value: 'bad', label: 'Villanos' },
+  { value: 'neutral', label: 'Neutrales' },
+];
 
 const year = (i: CatalogItem) => (i.kind === 'comic' ? (i.year ?? 0) : 0);
 const price = (i: CatalogItem) => (i.kind === 'comic' ? i.price : 0);
-const appearances = (i: CatalogItem) => (i.kind === 'character' ? i.comics : 0);
 
 type CatalogProps = { search: string; onClearSearch: () => void; onOpen: (item: CatalogItem) => void };
 
 export function Catalog({ search, onClearSearch, onOpen }: CatalogProps) {
   const [kind, setKind] = useState<CatalogKind>('comic');
-  const [sort, setSort] = useState<SortKey>('relevance');
+  const [comicSort, setComicSort] = useState<ComicSort>('relevance');
+  const [order, setOrder] = useState<CharacterOrder>('relevance');
+  const [alignment, setAlignment] = useState<Alignment | 'all'>('all');
 
-  const switchKind = (next: CatalogKind) => {
-    setKind(next);
-    setSort('relevance');
-  };
-
-  const sortOptions = (Object.keys(SORTS) as SortKey[]).filter((k) => !SORTS[k].only || SORTS[k].only === kind);
+  const filters: CatalogFilters = kind === 'character' ? { alignment, order } : {};
 
   return (
     <section id='catalogo' className='section catalog'>
@@ -62,7 +68,7 @@ export function Catalog({ search, onClearSearch, onOpen }: CatalogProps) {
               role='tab'
               aria-selected={kind === 'comic'}
               className={kind === 'comic' ? 'is-active' : ''}
-              onClick={() => switchKind('comic')}
+              onClick={() => setKind('comic')}
             >
               <BookIcon width={16} height={16} /> Cómics
             </button>
@@ -71,43 +77,88 @@ export function Catalog({ search, onClearSearch, onOpen }: CatalogProps) {
               role='tab'
               aria-selected={kind === 'character'}
               className={kind === 'character' ? 'is-active' : ''}
-              onClick={() => switchKind('character')}
+              onClick={() => setKind('character')}
             >
               <MaskIcon width={16} height={16} /> Personajes
             </button>
           </div>
           <label className='select'>
             <span className='sr-only'>Ordenar por</span>
-            <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
-              {sortOptions.map((k) => (
-                <option key={k} value={k}>
-                  {SORTS[k].label}
-                </option>
-              ))}
-            </select>
+            {kind === 'comic' ? (
+              <select value={comicSort} onChange={(e) => setComicSort(e.target.value as ComicSort)}>
+                {(Object.keys(COMIC_SORTS) as ComicSort[]).map((k) => (
+                  <option key={k} value={k}>
+                    {COMIC_SORTS[k].label}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <select value={order} onChange={(e) => setOrder(e.target.value as CharacterOrder)}>
+                {(Object.keys(CHARACTER_SORTS) as CharacterOrder[]).map((k) => (
+                  <option key={k} value={k}>
+                    {CHARACTER_SORTS[k]}
+                  </option>
+                ))}
+              </select>
+            )}
           </label>
         </div>
 
-        {/* La key reinicia la paginación y muestra el skeleton al cambiar de pestaña o búsqueda. */}
-        <Suspense key={`${kind}:${search}`} fallback={<GridSkeleton />}>
-          <CatalogResults kind={kind} search={search} sort={sort} onOpen={onOpen} onClearSearch={onClearSearch} />
+        {kind === 'character' && (
+          <div className='chips chips--filter' role='group' aria-label='Filtrar por bando'>
+            {ALIGNMENTS.map((a) => (
+              <button
+                type='button'
+                key={a.value}
+                className={`chip chip--${a.value} ${alignment === a.value ? 'is-active' : ''}`}
+                aria-pressed={alignment === a.value}
+                onClick={() => setAlignment(a.value)}
+              >
+                {a.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* La key reinicia la paginación y muestra el skeleton al cambiar pestaña, búsqueda o filtros. */}
+        <Suspense
+          key={`${kind}:${search}:${filters.alignment ?? ''}:${filters.order ?? ''}`}
+          fallback={<GridSkeleton />}
+        >
+          <CatalogResults
+            kind={kind}
+            search={search}
+            filters={filters}
+            compare={kind === 'comic' ? COMIC_SORTS[comicSort].compare : undefined}
+            onOpen={onOpen}
+            onClearSearch={onClearSearch}
+          />
         </Suspense>
       </div>
     </section>
   );
 }
 
-type ResultsProps = { kind: CatalogKind; search: string; sort: SortKey } & Omit<CatalogProps, 'search'>;
+type ResultsProps = {
+  kind: CatalogKind;
+  search: string;
+  filters: CatalogFilters;
+  compare?: (a: CatalogItem, b: CatalogItem) => number;
+} & Omit<CatalogProps, 'search'>;
 
-function CatalogResults({ kind, search, sort, onOpen, onClearSearch }: ResultsProps) {
+const SOURCE_LABEL = {
+  comic: { api: 'API de Marvel en vivo', local: 'Catálogo offline' },
+  character: { api: 'SuperHero API en vivo', local: 'Personajes offline' },
+};
+
+function CatalogResults({ kind, search, filters, compare, onOpen, onClearSearch }: ResultsProps) {
   const [pageCount, setPageCount] = useState(1);
   const [isPending, startTransition] = useTransition();
 
   // `use()` puede llamarse dentro de un bucle: cada página es una promesa en caché.
-  const pages = Array.from({ length: pageCount }, (_, i) => use(getCatalogPage(kind, search, i * PAGE_SIZE)));
+  const pages = Array.from({ length: pageCount }, (_, i) => use(getCatalogPage(kind, search, i * PAGE_SIZE, filters)));
   const first = pages[0]!;
   const items = [...new Map(pages.flatMap((p) => p.items).map((i) => [i.id, i])).values()];
-  const compare = SORTS[sort].compare;
   const sorted = compare ? items.toSorted(compare) : items;
   const hasMore = pageCount * PAGE_SIZE < first.total;
 
@@ -120,13 +171,9 @@ function CatalogResults({ kind, search, sort, onOpen, onClearSearch }: ResultsPr
         <span>{first.total.toLocaleString('es')} resultados</span>
         <span
           className={`status status--${first.source}`}
-          title={
-            first.source === 'api'
-              ? 'Datos en vivo desde la API de Marvel'
-              : 'La API de Marvel no respondió: mostrando el catálogo local'
-          }
+          title={first.source === 'api' ? 'Datos en vivo' : 'La API no respondió: mostrando datos guardados en la app'}
         >
-          <span className='status__dot' /> {first.source === 'api' ? 'API de Marvel en vivo' : 'Catálogo offline'}
+          <span className='status__dot' /> {SOURCE_LABEL[kind][first.source]}
         </span>
       </div>
 
@@ -136,7 +183,7 @@ function CatalogResults({ kind, search, sort, onOpen, onClearSearch }: ResultsPr
             <SearchIcon width={30} height={30} />
           </span>
           <h3>Ningún héroe responde a esa llamada</h3>
-          <p>Prueba con otro nombre, por ejemplo «Spider», «Avengers» o «X-Men».</p>
+          <p>Prueba con otro nombre, por ejemplo «Spider», «Iron» o «X-Men».</p>
           <button type='button' className='btn btn--ghost' onClick={onClearSearch}>
             Limpiar búsqueda
           </button>

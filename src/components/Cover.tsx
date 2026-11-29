@@ -36,10 +36,10 @@ function wrap(text: string, max: number) {
   return lines.slice(0, 3);
 }
 
-type CoverProps = { item: CatalogItem; className?: string; bare?: boolean };
+type CoverProps = { item: CatalogItem; className?: string; bare?: boolean; large?: boolean };
 
 /** Portada generativa estilo cómic, única y estable para cada título. */
-function GeneratedCover({ item, bare = false }: Omit<CoverProps, 'className'>) {
+function GeneratedCover({ item, bare = false }: Omit<CoverProps, 'className' | 'large'>) {
   const seed = hashString(item.id + item.title);
   const [c1, c2, accent] = PALETTES[seed % PALETTES.length]!;
   const uid = `c${seed}`;
@@ -150,12 +150,13 @@ function GeneratedCover({ item, bare = false }: Omit<CoverProps, 'className'>) {
   );
 }
 
-export function Cover({ item, className = '', bare = false }: CoverProps) {
+export function Cover({ item, className = '', bare = false, large = false }: CoverProps) {
   const [failed, setFailed] = useState(false);
+  const src = large && item.kind === 'character' ? (item.imageLarge ?? item.image) : item.image;
   return (
     <div className={`cover ${className}`}>
-      {item.image && !failed ? (
-        <img src={item.image} alt={item.title} loading='lazy' decoding='async' onError={() => setFailed(true)} />
+      {src && !failed ? (
+        <img src={src} alt={item.title} loading='lazy' decoding='async' onError={() => setFailed(true)} />
       ) : (
         <GeneratedCover item={item} bare={bare} />
       )}
