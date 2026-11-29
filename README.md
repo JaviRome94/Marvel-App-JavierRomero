@@ -1,6 +1,8 @@
 # Marvel App · Comics Vault
 
 Aplicación web para explorar el universo Marvel: cómics, personajes, favoritos y carrito de compras.
+🔗 **Demo en vivo:** https://marvelapp-javier-romero.netlify.app
+
 Hecha con **React 19 + TypeScript + Vite 8** y la API pública de Marvel.
 
 ## 🧰 Stack moderno
