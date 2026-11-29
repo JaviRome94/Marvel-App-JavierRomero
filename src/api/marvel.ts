@@ -1,9 +1,11 @@
-// Cliente de la API pública de Marvel.
-// Si la API no responde (clave vencida, red bloqueada, límite de peticiones…)
-// la app cambia automáticamente a un catálogo local para no quedarse vacía.
+// Catálogo de la app:
+// - Cómics: API pública de Marvel. Si no responde (clave vencida, red bloqueada…),
+//   se usa un catálogo local para no quedarse vacía.
+// - Personajes: SuperHero API (ver superhero.ts).
 
-import { FALLBACK_CHARACTERS, FALLBACK_COMICS } from '@/data/fallback';
-import type { CatalogItem, CatalogKind, CatalogPage, Character, Comic } from '@/types';
+import { FALLBACK_COMICS } from '@/data/fallback';
+import type { CatalogFilters, CatalogKind, CatalogPage, Comic } from '@/types';
+import { fetchCharacters } from './superhero';
 
 const BASE_URL = 'https://gateway.marvel.com/v1/public';
 const PUBLIC_KEY = import.meta.env.VITE_MARVEL_PUBLIC_KEY ?? '82ff1cf8cce6fd40740ff33e7c3e8fa4';
@@ -31,17 +33,6 @@ export type RawComic = {
   series?: { name: string };
   creators?: ApiList<{ name: string; role: string }>;
   characters?: ApiList<{ name: string }>;
-  urls?: Url[];
-};
-
-export type RawCharacter = {
-  id: number;
-  name: string;
-  description?: string | null;
-  thumbnail?: Thumbnail;
-  comics?: ApiList<unknown>;
-  series?: ApiList<unknown>;
-  events?: ApiList<unknown>;
   urls?: Url[];
 };
 
@@ -77,20 +68,6 @@ export function normalizeComic(raw: RawComic): Comic {
   };
 }
 
-export function normalizeCharacter(raw: RawCharacter): Character {
-  return {
-    id: `char-${raw.id}`,
-    kind: 'character',
-    title: raw.name,
-    description: raw.description ?? '',
-    image: imageFrom(raw.thumbnail),
-    comics: raw.comics?.available ?? 0,
-    series: raw.series?.available ?? 0,
-    events: raw.events?.available ?? 0,
-    url: detailUrl(raw.urls),
-  };
-}
-
 // ---------- Peticiones ----------
 
 async function request<T>(path: string, params: Record<string, string | number | boolean | undefined>) {
@@ -104,39 +81,38 @@ async function request<T>(path: string, params: Record<string, string | number |
   return json.data;
 }
 
-function localPage(kind: CatalogKind, search: string, offset: number): CatalogPage {
-  const source: CatalogItem[] = kind === 'comic' ? FALLBACK_COMICS : FALLBACK_CHARACTERS;
+function localComics(search: string, offset: number): CatalogPage<Comic> {
   const q = search.toLowerCase();
   const all = q
-    ? source.filter((i) => i.title.toLowerCase().includes(q) || i.description.toLowerCase().includes(q))
-    : source;
+    ? FALLBACK_COMICS.filter((i) => i.title.toLowerCase().includes(q) || i.description.toLowerCase().includes(q))
+    : FALLBACK_COMICS;
   return { items: all.slice(offset, offset + PAGE_SIZE), total: all.length, source: 'local' };
 }
 
-export async function fetchCatalog(kind: CatalogKind, search = '', offset = 0): Promise<CatalogPage> {
+export async function fetchComics(search = '', offset = 0): Promise<CatalogPage<Comic>> {
   try {
-    if (kind === 'comic') {
-      const data = await request<RawComic>('/comics', {
-        format: 'comic',
-        formatType: 'comic',
-        noVariants: true,
-        orderBy: '-onsaleDate',
-        limit: PAGE_SIZE,
-        offset,
-        titleStartsWith: search,
-      });
-      return { items: data.results.map(normalizeComic), total: data.total, source: 'api' };
-    }
-    const data = await request<RawCharacter>('/characters', {
-      orderBy: '-modified',
+    const data = await request<RawComic>('/comics', {
+      format: 'comic',
+      formatType: 'comic',
+      noVariants: true,
+      orderBy: '-onsaleDate',
       limit: PAGE_SIZE,
       offset,
-      nameStartsWith: search,
+      titleStartsWith: search,
     });
-    return { items: data.results.map(normalizeCharacter), total: data.total, source: 'api' };
+    return { items: data.results.map(normalizeComic), total: data.total, source: 'api' };
   } catch {
-    return localPage(kind, search, offset);
+    return localComics(search, offset);
   }
+}
+
+export function fetchCatalog(
+  kind: CatalogKind,
+  search = '',
+  offset = 0,
+  filters: CatalogFilters = {},
+): Promise<CatalogPage> {
+  return kind === 'comic' ? fetchComics(search, offset) : fetchCharacters(search, offset, PAGE_SIZE, filters);
 }
 
 // ---------- Caché para Suspense ----------
@@ -145,11 +121,11 @@ export async function fetchCatalog(kind: CatalogKind, search = '', offset = 0): 
 
 const cache = new Map<string, Promise<CatalogPage>>();
 
-export function getCatalogPage(kind: CatalogKind, search: string, offset = 0) {
-  const key = `${kind}|${search.toLowerCase()}|${offset}`;
+export function getCatalogPage(kind: CatalogKind, search: string, offset = 0, filters: CatalogFilters = {}) {
+  const key = `${kind}|${search.toLowerCase()}|${offset}|${filters.alignment ?? 'all'}|${filters.order ?? 'relevance'}`;
   let promise = cache.get(key);
   if (!promise) {
-    promise = fetchCatalog(kind, search, offset);
+    promise = fetchCatalog(kind, search, offset, filters);
     cache.set(key, promise);
   }
   return promise;

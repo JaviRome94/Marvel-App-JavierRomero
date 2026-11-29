@@ -985,6 +985,7 @@ em {
 /* ---------- Tarjeta ---------- */
 
 .card {
+  min-width: 0;
   --rx: 0deg;
   --ry: 0deg;
   --px: 50%;
@@ -2108,6 +2109,141 @@ html:has(dialog[open]) {
   stroke-linecap: round;
 }
 
+/* ---------- Personajes ---------- */
+
+.card__chip--good {
+  background: rgba(46, 204, 113, 0.85);
+  color: #04210f;
+}
+.card__chip--bad {
+  background: rgba(230, 36, 41, 0.9);
+  color: #fff;
+}
+.card__chip--neutral {
+  background: rgba(160, 160, 170, 0.85);
+  color: #111;
+}
+
+.power {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 12px;
+  color: var(--gold);
+}
+.power__bar,
+.stats__bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.power__bar span,
+.stats__bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--red), var(--gold));
+  transform-origin: left;
+  animation: grow 0.9s var(--ease) backwards;
+}
+.power strong {
+  min-width: 26px;
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1;
+  text-align: right;
+}
+
+.chips--filter {
+  margin: -16px 0 32px;
+}
+.chips--filter .chip {
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+.chips--filter .chip:hover {
+  border-color: var(--line-2);
+}
+.chips--filter .chip.is-active {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--ink);
+}
+.chips--filter .chip--good.is-active {
+  background: #2ecc71;
+  border-color: #2ecc71;
+}
+.chips--filter .chip--bad.is-active {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+
+.stats {
+  display: grid;
+  gap: 10px;
+}
+.stats li {
+  display: grid;
+  grid-template-columns: 110px 1fr 32px;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.stats strong {
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--text);
+  text-align: right;
+}
+.stats__bar {
+  height: 8px;
+}
+
+.bio {
+  display: grid;
+  gap: 12px;
+}
+.bio div {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 12px;
+  font-size: 14px;
+}
+.bio dt {
+  color: var(--dim);
+  font-weight: 700;
+}
+.bio dd {
+  color: #d8d4dc;
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (max-width: 640px) {
+  .bio div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .stats li {
+    grid-template-columns: 92px 1fr 28px;
+  }
+}
+
 /* ---------- Animaciones ---------- */
 
 @keyframes rise {
@@ -2371,7 +2507,7 @@ html:has(dialog[open]) {
     width: 100%;
   }
   .grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px 12px;
   }
   .card__body {

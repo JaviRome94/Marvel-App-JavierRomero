@@ -16,20 +16,44 @@ export type Comic = {
   url: string | null;
 };
 
+export type Powerstats = {
+  intelligence: number;
+  strength: number;
+  speed: number;
+  durability: number;
+  power: number;
+  combat: number;
+};
+
+export type Alignment = 'good' | 'bad' | 'neutral';
+
 export type Character = {
   id: string;
   kind: 'character';
   title: string;
   description: string;
+  /** Imagen 320×480 para tarjetas. */
   image: string | null;
-  comics: number;
-  series: number;
-  events: number;
+  /** Imagen 480×640 para la ficha de detalle. */
+  imageLarge: string | null;
+  fullName: string;
+  alignment: Alignment;
+  powerstats: Powerstats;
+  /** Promedio de las seis estadísticas (0–100). */
+  power: number;
+  firstAppearance: string;
+  affiliation: string;
+  occupation: string;
+  race: string;
+  height: string;
   url: string | null;
 };
 
 export type CatalogItem = Comic | Character;
 export type CatalogKind = CatalogItem['kind'];
+
+export type CharacterOrder = 'relevance' | 'title' | 'power';
+export type CatalogFilters = { alignment?: Alignment | 'all'; order?: CharacterOrder };
 
 export type CatalogPage<T extends CatalogItem = CatalogItem> = {
   items: T[];

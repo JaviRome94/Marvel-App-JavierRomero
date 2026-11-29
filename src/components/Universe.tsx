@@ -2,7 +2,7 @@ import { Suspense, use, useRef, type CSSProperties } from 'react';
 import { getCatalogPage } from '@/api/marvel';
 import { useInView } from '@/hooks/useInView';
 import type { CatalogItem } from '@/types';
-import { compact } from '@/utils/format';
+import { ALIGNMENT_LABEL } from '@/utils/format';
 import { Cover } from './Cover';
 import { ArrowLeft, ArrowRight } from './Icons';
 
@@ -91,7 +91,11 @@ function CharacterRail({ onOpen }: Pick<UniverseProps, 'onOpen'>) {
       <Cover item={c} />
       <span className='hero-card__info'>
         <strong>{c.title}</strong>
-        {c.kind === 'character' && <small>{compact(c.comics)} cómics</small>}
+        {c.kind === 'character' && (
+          <small>
+            {ALIGNMENT_LABEL[c.alignment]} · {c.power} de poder
+          </small>
+        )}
       </span>
     </button>
   ));
