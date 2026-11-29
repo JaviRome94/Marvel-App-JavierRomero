@@ -3,7 +3,7 @@
 Aplicación web para explorar el universo Marvel: cómics, personajes, favoritos y carrito de compras.
 🔗 **Demo en vivo:** https://marvelapp-javier-romero.netlify.app (se publica automáticamente con cada cambio en `master`)
 
-Hecha con **React 19 + TypeScript + Vite 8** y la API pública de Marvel.
+Hecha con **React 19 + TypeScript + Vite 8**, la API pública de Marvel (cómics) y la [SuperHero API](https://github.com/akabab/superhero-api) (personajes).
 
 ## 🧰 Stack moderno
 
@@ -22,6 +22,7 @@ Hecha con **React 19 + TypeScript + Vite 8** y la API pública de Marvel.
 - **Hero cinematográfico** con video de fondo, título animado letra a letra, brillo que sigue al cursor y contadores animados.
 - **Carrusel de destacados** 3D con autoplay, barra de progreso y fondo ambiental que toma el color de la portada.
 - **Catálogo** de cómics y personajes con pestañas, ordenamiento, búsqueda en vivo (atajo `/`), skeletons de carga y "Cargar más".
+- **Más de 300 personajes de Marvel con imagen** (SuperHero API): filtro por bando (héroes, villanos, neutrales), orden por popularidad o poder, barra de poder en cada tarjeta y ficha con estadísticas y biografía.
 - **Tarjetas 3D** con inclinación y brillo holográfico al pasar el cursor.
 - **Ficha de detalle** (modal) con creadores, personajes, páginas y precio.
 - **Favoritos y carrito** persistentes (localStorage), con cantidades, total y barra de envío gratis.
@@ -41,6 +42,10 @@ npm test         # tests con Vitest
 npm run lint     # ESLint
 npm run typecheck
 ```
+
+## 🦸 Personajes: SuperHero API
+
+Los personajes vienen de [akabab/superhero-api](https://github.com/akabab/superhero-api), un conjunto de datos abierto servido por la CDN de jsDelivr en una versión fija (`0.3.0`): gratis, sin clave y sin límites de peticiones. Se descarga una vez por visita y el filtrado, la búsqueda y el orden se hacen en el navegador. Si no responde, la app usa 12 personajes guardados localmente.
 
 ## 🔑 API de Marvel (opcional)
 

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { getCatalogPage, imageFrom, normalizeCharacter, normalizeComic } from './marvel';
+import { getCatalogPage, imageFrom, normalizeComic } from './marvel';
 
 describe('normalización de la API', () => {
   it('descarta imágenes no disponibles y fuerza https', () => {
@@ -22,17 +22,6 @@ describe('normalización de la API', () => {
     });
     expect(c).toMatchObject({ id: 'comic-1', price: 3.99, year: 2020 });
     expect(c.creators[0]?.name).toBe('Stan Lee');
-  });
-
-  it('normaliza un personaje', () => {
-    const p = normalizeCharacter({
-      id: 7,
-      name: 'Thor',
-      comics: { available: 10 },
-      series: { available: 2 },
-      events: { available: 1 },
-    });
-    expect(p).toMatchObject({ id: 'char-7', title: 'Thor', comics: 10, kind: 'character' });
   });
 });
 
